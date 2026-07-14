@@ -1,0 +1,40 @@
+{
+  "name": "autonomous-marketing-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Autonomous Marketing Platform - AI-powered marketing automation for businesses",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "docker/*"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "prisma:generate": "pnpm --filter @amp/database prisma:generate",
+    "prisma:migrate": "pnpm --filter @amp/database prisma:migrate",
+    "prisma:studio": "pnpm --filter @amp/database prisma:studio",
+    "db:seed": "pnpm --filter @amp/database db:seed",
+    "docker:dev": "docker compose -f docker/docker-compose.dev.yml up -d",
+    "docker:prod": "docker compose -f docker/docker-compose.prod.yml up -d",
+    "docker:down": "docker compose -f docker/docker-compose.dev.yml down"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "embedded-postgres": "18.4.0-beta.17",
+    "prisma": "^5.16.0",
+    "typescript": "^5.5.0"
+  },
+  "packageManager": "pnpm@9.4.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "ioredis": "5.11.1"
+    }
+  }
+}

@@ -1,0 +1,793 @@
+// Autonomous Marketing Platform — Prisma Schema
+// Multi-tenant SaaS database with soft deletes, UUIDs, optimistic locking,
+// organization scoping, RBAC, brand brain, strategy, content, calendar,
+// media, publishing, analytics, billing, and audit logging.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core multi-tenant primitives
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Organization {
+  id                 String             @id @default(uuid())
+  name               String
+  slug               String             @unique
+  domain             String?            @unique
+  logoUrl            String?
+  plan               PlanTier           @default(FREE)
+  planStatus         PlanStatus         @default(TRIALING)
+  stripeCustomerId   String?            @unique
+  stripeSubscriptionId String?          @unique
+  trialEndsAt        DateTime?
+  settings           Json?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  deletedAt          DateTime?
+
+  members            Membership[]
+  invitations        Invitation[]
+  usageRecords       UsageRecord[]
+  scanJobs           ScanJob[]         @relation("ScanJobOrganization")
+  brandBrains        BrandBrain[]
+  strategies         Strategy[]
+  calendarEvents     CalendarEvent[]
+  contentItems       Content[]
+  mediaAssets        MediaAsset[]
+  publications       Publication[]
+  analyticsEvents    AnalyticsEvent[]
+  invoices           Invoice[]
+  auditLogs          AuditLog[]
+  promptVersions     PromptVersion[]
+  connectors         Connector[]
+  webhooks           Webhook[]
+  apiKeys            ApiKey[]
+
+  @@index([slug])
+  @@index([domain])
+  @@index([plan])
+  @@index([deletedAt])
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  GROWTH
+  SCALE
+  ENTERPRISE
+}
+
+enum PlanStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  PAUSED
+}
+
+model User {
+  id                String       @id @default(uuid())
+  email             String       @unique
+  emailVerifiedAt   DateTime?
+  passwordHash      String?
+  name              String?
+  imageUrl          String?
+  status            UserStatus   @default(ACTIVE)
+  lastLoginAt       DateTime?
+  failedLoginCount  Int          @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  deletedAt         DateTime?
+
+  memberships       Membership[]
+  sentInvitations   Invitation[]  @relation("InvitedBy")
+  accounts          Account[]
+  sessions          Session[]
+  auditLogs         AuditLog[]
+  brandBrainEdits   BrandBrainEdit[]
+
+  @@index([email])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DISABLED
+}
+
+// Join table implementing RBAC with per-organization role assignment.
+model Membership {
+  id             String     @id @default(uuid())
+  userId         String
+  organizationId String
+  role           Role       @default(MEMBER)
+  status         MembershipStatus @default(ACTIVE)
+  invitedById    String?
+  joinedAt       DateTime   @default(now())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions    PermissionAssignment[]
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([role])
+  @@index([status])
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  MEMBER
+  VIEWER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  PENDING
+  REVOKED
+}
+
+// Fine-grained permission overrides layered on top of role defaults.
+model PermissionAssignment {
+  id           String   @id @default(uuid())
+  membershipId String
+  permission   String
+  granted      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@unique([membershipId, permission])
+  @@index([membershipId])
+}
+
+model Invitation {
+  id             String       @id @default(uuid())
+  organizationId String
+  email          String
+  role           Role         @default(MEMBER)
+  token          String       @unique
+  tokenHash      String       @unique
+  status         InviteStatus @default(PENDING)
+  expiresAt      DateTime
+  invitedById    String?
+  acceptedById   String?
+  acceptedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy      User?        @relation("InvitedBy", fields: [invitedById], references: [id])
+
+  @@index([organizationId])
+  @@index([email])
+  @@index([token])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String // "google", "credentials", "github"
+  providerAccountId String
+  refreshToken      String? @db.Text
+  accessToken       String? @db.Text
+  expiresAt         Int?
+  tokenType         String?
+  scope             String?
+  idToken           String? @db.Text
+  sessionState      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Brand Brain — learned representation of a business
+// ─────────────────────────────────────────────────────────────────────────────
+
+model BrandBrain {
+  id              String     @id @default(uuid())
+  organizationId  String
+  name            String
+  websiteUrl      String?
+  status          ScanStatus @default(DRAFT)
+  // Extracted facts
+  businessName    String?
+  phone           String?
+  email           String?
+  address         String?
+  industry        String?
+  description     String?     @db.Text
+  services        Json? // {name, description, confidence, sourceUrl}[]
+  serviceAreas    Json? // {area, confidence, sourceUrl}[]
+  reviews         Json? // {text, rating, sourceUrl, confidence}[]
+  faqs            Json? // {question, answer, confidence, sourceUrl}[]
+  socialLinks     Json? // {platform, url, confidence}[]
+  logoUrl         String?
+  brandColors     Json? // {primary, secondary, accent, confidence, sourceUrl}
+  typography      Json? // {headingFont, bodyFont, confidence, sourceUrl}
+  voiceTone       String?   @db.Text
+  confidenceScores Json?    // per-field confidence map
+  version         Int        @default(1)
+  // optimistic locking / audit
+  editedBy        String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  edits           BrandBrainEdit[]
+  scanJobs        ScanJob[]      @relation("ScanJobBrandBrain")
+  strategies      Strategy[]
+  contentItems    Content[]
+
+  @@unique([organizationId, websiteUrl])
+  @@index([organizationId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model BrandBrainEdit {
+  id            String     @id @default(uuid())
+  brandBrainId  String
+  userId        String
+  field         String
+  oldValue      Json?
+  newValue      Json?
+  source        EditSource @default(MANUAL)
+  confidence    Float?     @default(1.0)
+  createdAt     DateTime   @default(now())
+
+  brandBrain    BrandBrain @relation(fields: [brandBrainId], references: [id], onDelete: Cascade)
+  user          User       @relation(fields: [userId], references: [id])
+
+  @@index([brandBrainId])
+  @@index([userId])
+}
+
+enum EditSource {
+  MANUAL
+  AI
+  IMPORT
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Strategy engine
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Strategy {
+  id              String         @id @default(uuid())
+  organizationId  String
+  brandBrainId    String
+  name            String
+  status          StrategyStatus @default(DRAFT)
+  startDate       DateTime
+  endDate         DateTime
+  campaigns       Json? // {name, objective, channels, confidence}[]
+  keywords        Json? // {term, volume, difficulty, intent}[]
+  contentPillars  Json? // {name, description, cadence}[]
+  funnels         Json? // {stage, contentTypes, goals}[]
+  seasonalCampaigns Json? // {name, startDate, endDate, theme}[]
+  servicePriorities Json? // {service, priority, rationale}[]
+  version         Int            @default(1)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brandBrain      BrandBrain     @relation(fields: [brandBrainId], references: [id], onDelete: Cascade)
+  calendarEvents  CalendarEvent[]
+
+  @@index([organizationId])
+  @@index([brandBrainId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+enum StrategyStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Calendar
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CalendarEvent {
+  id              String          @id @default(uuid())
+  organizationId  String
+  strategyId      String?
+  title           String
+  description     String?         @db.Text
+  startDate       DateTime
+  endDate         DateTime
+  status          EventStatus     @default(SCHEDULED)
+  approvalStatus  ApprovalStatus  @default(PENDING)
+  recurrenceRule  String? // RFC 5545 RRULE
+  color           String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  strategy        Strategy?       @relation(fields: [strategyId], references: [id])
+  contentItems    Content[]
+
+  @@index([organizationId])
+  @@index([strategyId])
+  @@index([startDate])
+  @@index([status])
+  @@index([approvalStatus])
+  @@index([deletedAt])
+}
+
+enum EventStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+  PAUSED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Content engine
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Content {
+  id              String         @id @default(uuid())
+  organizationId  String
+  brandBrainId    String?
+  calendarEventId String?
+  title           String
+  type            ContentType
+  platform        Platform
+  status          ContentStatus  @default(DRAFT)
+  body            String?        @db.Text
+  caption         String?        @db.Text
+  hashtags        String[]
+  mediaAssetIds   String[]       // references MediaAsset ids used
+  seoMetadata     Json?
+  imagePrompts    Json?
+  videoScript     String?        @db.Text
+  carouselSlides  Json?
+  version         Int            @default(1)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brandBrain      BrandBrain?     @relation(fields: [brandBrainId], references: [id])
+  calendarEvent   CalendarEvent?  @relation(fields: [calendarEventId], references: [id])
+  publications    Publication[]
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([organizationId])
+  @@index([calendarEventId])
+  @@index([type])
+  @@index([platform])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+enum ContentType {
+  POST
+  STORY
+  REEL
+  CAROUSEL
+  BLOG
+  SEO_PAGE
+  VIDEO_SCRIPT
+  IMAGE_PROMPT
+  EMAIL
+  AD
+}
+
+enum Platform {
+  FACEBOOK
+  INSTAGRAM
+  LINKEDIN
+  X
+  GOOGLE_BUSINESS
+  TIKTOK
+  YOUTUBE
+  BLOG
+  WEBSITE
+  EMAIL
+}
+
+enum ContentStatus {
+  DRAFT
+  GENERATING
+  READY
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SCHEDULED
+  PUBLISHED
+  FAILED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Media library
+// ─────────────────────────────────────────────────────────────────────────────
+
+model MediaAsset {
+  id              String     @id @default(uuid())
+  organizationId  String
+  filename        String
+  originalName    String?
+  mimeType        String
+  sizeBytes       Int
+  url             String
+  thumbnailUrl    String?
+  folder          String?    @default("root")
+  tags            String[]
+  altText         String?
+  source          MediaSource @default(UPLOAD)
+  prompt          String?    @db.Text
+  version         Int        @default(1)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([folder])
+  @@index([source])
+  @@index([deletedAt])
+}
+
+enum MediaSource {
+  UPLOAD
+  GENERATED
+  TEMPLATE
+  BRAND_ASSET
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Publishing
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Connector {
+  id              String          @id @default(uuid())
+  organizationId  String
+  platform        Platform
+  name            String
+  status          ConnectorStatus @default(PENDING)
+  authType        AuthType        @default(OAUTH)
+  credentials     Json? // encrypted at rest
+  refreshToken    String?         @db.Text
+  externalAccountId String?
+  scope           String[]
+  lastSyncedAt    DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  publications    Publication[]
+
+  @@unique([organizationId, platform])
+  @@index([organizationId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+enum ConnectorStatus {
+  PENDING
+  CONNECTED
+  ERROR
+  REVOKED
+}
+
+enum AuthType {
+  OAUTH
+  API_KEY
+  WEBHOOK
+}
+
+model Publication {
+  id              String            @id @default(uuid())
+  organizationId  String
+  contentId       String
+  connectorId     String?
+  platform        Platform
+  externalId      String?
+  status          PublishStatus     @default(QUEUED)
+  idempotencyKey  String            @unique
+  attempts        Int               @default(0)
+  maxAttempts     Int               @default(3)
+  lastError       String?           @db.Text
+  publishedUrl    String?
+  metrics         Json? // captured post-publish engagement snapshot
+  scheduledFor    DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  content         Content            @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  connector       Connector?        @relation(fields: [connectorId], references: [id])
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([organizationId])
+  @@index([contentId])
+  @@index([connectorId])
+  @@index([status])
+  @@index([idempotencyKey])
+  @@index([scheduledFor])
+}
+
+enum PublishStatus {
+  QUEUED
+  PROCESSING
+  PUBLISHED
+  FAILED
+  RETRYING
+  CANCELED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Analytics
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AnalyticsEvent {
+  id              String    @id @default(uuid())
+  organizationId  String
+  contentId       String?
+  publicationId   String?
+  platform        Platform?
+  metric          String // impressions, clicks, reach, engagement, conversions
+  value           Float
+  dimensions      Json?
+  occurredAt      DateTime
+  createdAt       DateTime  @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  content         Content?      @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  publication     Publication?  @relation(fields: [publicationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([contentId])
+  @@index([publicationId])
+  @@index([platform])
+  @@index([metric])
+  @@index([occurredAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Billing
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Invoice {
+  id                String       @id @default(uuid())
+  organizationId    String
+  stripeInvoiceId   String       @unique
+  number            String?
+  amount            Int // cents
+  currency          String       @default("usd")
+  status            InvoiceStatus
+  paidAt            DateTime?
+  periodStart       DateTime
+  periodEnd         DateTime
+  hostedUrl         String?
+  pdfUrl            String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([stripeInvoiceId])
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+model UsageRecord {
+  id              String    @id @default(uuid())
+  organizationId  String
+  feature         String // content_generated, brand_scans, publications
+  quantity        Int      @default(1)
+  period          String // YYYY-MM
+  createdAt       DateTime @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, feature, period])
+  @@index([organizationId])
+  @@index([period])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI / prompts
+// ─────────────────────────────────────────────────────────────────────────────
+
+model PromptVersion {
+  id              String    @id @default(uuid())
+  organizationId  String?
+  name            String
+  version         Int       @default(1)
+  content         String    @db.Text
+  model           String
+  temperature     Float     @default(0.7)
+  purpose         String // brand_scan, strategy, content, etc.
+  isActive        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([name, version])
+  @@index([organizationId])
+  @@index([purpose])
+  @@index([isActive])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Scan jobs (brand scanner background jobs)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ScanJob {
+  id              String     @id @default(uuid())
+  organizationId  String
+  brandBrainId    String
+  url             String
+  status          ScanStatus @default(PENDING)
+  pagesCrawled    Int        @default(0)
+  pagesFound      Int        @default(0)
+  currentStep     String?
+  progress        Int        @default(0) // 0-100
+  error           String?    @db.Text
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  brandBrain      BrandBrain  @relation("ScanJobBrandBrain", fields: [brandBrainId], references: [id], onDelete: Cascade)
+  organization    Organization @relation("ScanJobOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([brandBrainId])
+  @@index([status])
+}
+
+enum ScanStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  DRAFT
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Audit & logging
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id              String    @id @default(uuid())
+  organizationId  String
+  userId          String?
+  action          String // user.create, content.publish, etc.
+  entityType      String
+  entityId        String?
+  before          Json?
+  after           Json?
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime  @default(now())
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id              String    @id @default(uuid())
+  organizationId  String
+  name            String
+  prefix          String // first 8 chars for identification
+  hash            String    @unique
+  scopes          String[]
+  lastUsedAt      DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([hash])
+}
+
+model Webhook {
+  id              String    @id @default(uuid())
+  organizationId  String
+  url             String
+  events          String[]
+  secret          String
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([active])
+}

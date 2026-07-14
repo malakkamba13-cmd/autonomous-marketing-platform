@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@amp/shared/*": ["packages/shared/src/*"],
+      "@amp/database/*": ["packages/database/src/*"],
+      "@amp/auth/*": ["packages/auth/src/*"],
+      "@amp/ui/*": ["packages/ui/src/*"],
+      "@amp/ai/*": ["packages/ai/src/*"],
+      "@amp/crawler/*": ["packages/crawler/src/*"],
+      "@amp/brand-brain/*": ["packages/brand-brain/src/*"],
+      "@amp/strategy/*": ["packages/strategy/src/*"],
+      "@amp/content-engine/*": ["packages/content-engine/src/*"],
+      "@amp/publisher/*": ["packages/publisher/src/*"],
+      "@amp/analytics/*": ["packages/analytics/src/*"],
+      "@amp/config/*": ["packages/config/src/*"],
+      "@amp/prompts/*": ["packages/prompts/src/*"],
+      "@amp/connectors/*": ["packages/connectors/src/*"]
+    }
+  }
+}

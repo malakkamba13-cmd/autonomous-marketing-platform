@@ -1,0 +1,7 @@
+version: '3.8'
+services:
+  mailpit:
+    image: mailpit/mailpit:latest
+    ports:
+      - '25:25'
+      - '587:587'

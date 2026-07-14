@@ -1,0 +1,30 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "public/**"]
+    },
+    "dev": {
+      "cache": false
+    },
+    "lint": {
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**", "test-results/**"]
+    },
+    "typecheck": {
+      "outputs": []
+    },
+    "prisma:generate": {
+      "dependsOn": ["^prisma:generate"],
+      "outputs": ["node_modules/.prisma/**"]
+    },
+    "prisma:migrate": {
+      "dependsOn": ["prisma:generate"]
+    }
+  },
+  "globalEnv": ["NODE_ENV"]
+}

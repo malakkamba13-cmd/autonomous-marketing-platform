@@ -1,0 +1,29 @@
+{
+  "name": "@amp/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/worker.ts",
+  "scripts": {
+    "dev": "tsx watch src/worker.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/worker.js",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amp/config": "workspace:*",
+    "@amp/database": "workspace:*",
+    "@amp/publisher": "workspace:*",
+    "@amp/connectors": "workspace:*",
+    "@amp/shared": "workspace:*",
+    "bullmq": "^5.12.0",
+    "ioredis": "^5.4.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}
