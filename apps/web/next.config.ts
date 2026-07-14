@@ -10,9 +10,7 @@ const nextConfig: NextConfig = {
     "@amp/brand-brain",
     "@amp/crawler",
   ],
-  experimental: {
-    typedRoutes: true,
-  },
+  typedRoutes: true,
 };
 
 export default nextConfig;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { getEnv } from "@amp/config";
+import { getEnv } from "@amp/config/env";
 
 /**
  * Next.js middleware enforcing authentication and route protection.

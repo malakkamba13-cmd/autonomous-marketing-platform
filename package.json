@@ -10,10 +10,11 @@
   ],
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build",
+    "build": "prisma generate && turbo run build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
+    "postinstall": "prisma generate",
     "prisma:generate": "pnpm --filter @amp/database prisma:generate",
     "prisma:migrate": "pnpm --filter @amp/database prisma:migrate",
     "prisma:studio": "pnpm --filter @amp/database prisma:studio",
@@ -26,11 +27,15 @@
     "@types/node": "^20.14.0",
     "embedded-postgres": "18.4.0-beta.17",
     "prisma": "^5.16.0",
+    "turbo": "^2.0.0",
     "typescript": "^5.5.0"
   },
   "packageManager": "pnpm@9.4.0",
   "engines": {
     "node": ">=20.0.0"
+  },
+  "prisma": {
+    "schema": "packages/database/prisma/schema.prisma"
   },
   "pnpm": {
     "overrides": {
