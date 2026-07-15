@@ -1,1 +1,1 @@
-export { authMiddleware as middleware } from "@amp/auth/middleware";
+export { authMiddleware as middleware, config } from "@amp/auth/middleware";
