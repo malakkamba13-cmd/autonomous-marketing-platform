@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { getEnv } from "@amp/config/env";
 
 /**
  * Next.js middleware enforcing authentication and route protection.
@@ -35,7 +34,7 @@ export async function authMiddleware(req: NextRequest) {
 
   const token = await getToken({
     req,
-    secret: getEnv().NEXTAUTH_SECRET,
+    secret: process.env.NEXTAUTH_SECRET,
     salt: "authjs.session-token",
   });
 
