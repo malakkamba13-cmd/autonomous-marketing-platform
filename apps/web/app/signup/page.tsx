@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const schema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -47,85 +49,95 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 p-6 shadow-sm">
-        <h1 className="text-xl font-semibold text-slate-900">
-          Create your account
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Start your free trial — no card required.
-        </p>
+    <main className="amp-aurora relative flex min-h-screen flex-col items-center justify-center p-6">
+      <div className="absolute right-5 top-5">
+        <ThemeToggle />
+      </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Full name
-            </label>
-            <input
-              {...register("name")}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-            {errors.name && (
-              <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>
-            )}
+      <div className="w-full max-w-md animate-fade-up">
+        <div className="amp-glass rounded-3xl p-8">
+          <div className="flex flex-col items-center text-center">
+            <Logo />
+            <h1 className="mt-6 text-2xl font-bold tracking-tight text-ink">
+              Create your account
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-muted">
+              Start your free trial — no card required.
+            </p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Business name
-            </label>
-            <input
-              {...register("organizationName")}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-            {errors.organizationName && (
-              <p className="mt-1 text-xs text-red-600">
-                {errors.organizationName.message}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-ink">Full name</label>
+              <input
+                {...register("name")}
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30"
+                placeholder="Jane Doe"
+              />
+              {errors.name && (
+                <p className="mt-1 text-xs text-rose-500">{errors.name.message}</p>
+              )}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-ink">
+                Business name
+              </label>
+              <input
+                {...register("organizationName")}
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30"
+                placeholder="Acme Co."
+              />
+              {errors.organizationName && (
+                <p className="mt-1 text-xs text-rose-500">
+                  {errors.organizationName.message}
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-ink">Email</label>
+              <input
+                type="email"
+                {...register("email")}
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30"
+                placeholder="you@company.com"
+              />
+              {errors.email && (
+                <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>
+              )}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-ink">Password</label>
+              <input
+                type="password"
+                {...register("password")}
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30"
+                placeholder="At least 8 characters"
+              />
+              {errors.password && (
+                <p className="mt-1 text-xs text-rose-500">{errors.password.message}</p>
+              )}
+            </div>
+            {serverError && (
+              <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-500">
+                {serverError}
               </p>
             )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              type="email"
-              {...register("email")}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-            {errors.email && (
-              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
-            )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              type="password"
-              {...register("password")}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-            {errors.password && (
-              <p className="mt-1 text-xs text-red-600">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-          {serverError && <p className="text-sm text-red-600">{serverError}</p>}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-md bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-          >
-            {isSubmitting ? "Creating…" : "Create account"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-sm text-slate-500">
-          Already have an account?{" "}
-          <a href="/login" className="text-brand-600 hover:underline">
-            Sign in
-          </a>
-        </p>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="amp-btn-gradient w-full rounded-xl px-4 py-2.5 text-sm font-semibold shadow-glow transition disabled:opacity-60"
+            >
+              {isSubmitting ? "Creating…" : "Create account"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-ink-muted">
+            Already have an account?{" "}
+            <a href="/login" className="font-medium text-brand-600 hover:underline">
+              Sign in
+            </a>
+          </p>
+        </div>
       </div>
     </main>
   );
