@@ -39,7 +39,11 @@ declare module "next-auth" {
 
 export const authConfig = {
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET,
+  // Auth.js v5 reads the JWT secret from AUTH_SECRET (or the legacy
+  // NEXTAUTH_SECRET). Accept both so the secret resolves regardless of which
+  // name the environment exposes. NEXTAUTH_SECRET is the var set in Vercel
+  // production; AUTH_SECRET is the Auth.js v5 default naming (safe fallback).
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
   session: { strategy: "jwt" as const },
   pages: {
     signIn: "/login",
