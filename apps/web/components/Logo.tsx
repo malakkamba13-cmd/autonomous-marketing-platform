@@ -4,8 +4,9 @@ import type { ComponentProps } from "react";
 type LinkHref = ComponentProps<typeof Link>["href"];
 
 /**
- * AMP brand mark — original placeholder logo (gradient monogram in a rounded
- * tile) plus an optional wordmark. Not derived from any external asset.
+ * AMP brand mark — placeholder logo (monogram in a rounded tile) plus an
+ * optional wordmark. Company name and tagline are placeholders until the real
+ * brand is confirmed. Not derived from any external asset.
  */
 export function Logo({
   withWordmark = true,
@@ -20,7 +21,7 @@ export function Logo({
     <Link
       href={href}
       className={`group inline-flex items-center gap-2.5 ${className}`}
-      aria-label="Autonomous Marketing Platform home"
+      aria-label="AMP Roofing home"
     >
       <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 shadow-glow transition-transform group-hover:scale-105">
         <span className="absolute inset-0 rounded-xl bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -45,7 +46,7 @@ export function Logo({
             AMP
           </span>
           <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-ink-muted">
-            Marketing OS
+            Roofing
           </span>
         </span>
       )}

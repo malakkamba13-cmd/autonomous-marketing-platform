@@ -1,11 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
-  title: "Autonomous Marketing Platform",
+  title: "AMP Roofing",
   description:
-    "AI learns your business, builds a Brand Brain, plans strategy, and publishes automatically.",
+    "Licensed, bonded, and insured roofing for homes and businesses. Free estimates and a 25-year workmanship warranty.",
+};
+
+// Explicit viewport so the page scales correctly on every device. Without this
+// the layout can render at the wrong scale on narrow/embedded viewports.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0b111c",
 };
 
 // Set the theme class before paint to avoid a flash of the wrong theme.

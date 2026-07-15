@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@amp/auth";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Orbi } from "@/components/Orbi";
+import { FAQS } from "@/lib/faqs";
 
 export default async function HomePage() {
   const session = await auth();
@@ -13,13 +15,16 @@ export default async function HomePage() {
       <SiteNav />
       <Hero />
       <TrustStrip />
-      <Features />
-      <HowItWorks />
-      <Pricing />
+      <Marquee />
+      <Services />
+      <Stats />
+      <Process />
+      <Guarantees />
       <Testimonials />
       <Faq />
       <CtaBand />
       <SiteFooter />
+      <Orbi />
     </div>
   );
 }
@@ -27,12 +32,13 @@ export default async function HomePage() {
 /* ── Nav ─────────────────────────────────────────────────────────────── */
 function SiteNav() {
   const links = [
-    { href: "#features", label: "Features" },
-    { href: "#pricing", label: "Pricing" },
+    { href: "#services", label: "Services" },
+    { href: "#process", label: "How it works" },
+    { href: "#guarantees", label: "Warranty" },
     { href: "#faq", label: "FAQ" },
   ];
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-900/90 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Logo />
         <div className="hidden items-center gap-8 md:flex">
@@ -40,7 +46,7 @@ function SiteNav() {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm font-medium text-ink-muted transition hover:text-ink"
+              className="text-sm font-medium text-white/70 transition hover:text-white"
             >
               {l.label}
             </a>
@@ -50,7 +56,7 @@ function SiteNav() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-xl px-4 py-2 text-sm font-medium text-ink transition hover:bg-muted"
+            className="rounded-xl px-4 py-2 text-sm font-medium text-white/90 transition hover:bg-white/10"
           >
             Sign in
           </Link>
@@ -58,7 +64,7 @@ function SiteNav() {
             href="/signup"
             className="amp-btn-gradient rounded-xl px-4 py-2 text-sm font-semibold shadow-glow transition"
           >
-            Get started
+            Free estimate
           </Link>
         </div>
       </nav>
@@ -72,103 +78,84 @@ function Hero() {
     <section className="amp-aurora">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:py-28">
         <div className="animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-ink-muted shadow-soft">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80">
             <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
-            Autonomous marketing, on autopilot
+            Licensed · Bonded · Insured
           </span>
-          <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl">
-            Your marketing team,{" "}
-            <span className="amp-gradient-text">reimagined by AI</span>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Roofs built to{" "}
+            <span className="bg-accent-500 px-2 py-0.5 text-white">
+              outlast the weather
+            </span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-ink-muted">
-            AMP learns your business, builds a Brand Brain, plans a monthly
-            strategy, generates on-brand content, and publishes it automatically
-            across every channel.
+          <p className="mt-5 max-w-xl text-lg text-white/70">
+            AMP Roofing installs, repairs, and replaces residential and commercial
+            roofs across the metro — backed by a workmanship warranty that
+            actually holds.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/signup"
               className="amp-btn-gradient rounded-xl px-6 py-3 text-sm font-semibold shadow-glow transition"
             >
-              Start free trial
+              Get a free estimate
             </Link>
             <Link
-              href="#features"
-              className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-medium text-ink transition hover:shadow-soft"
+              href="#services"
+              className="rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/10"
             >
-              See how it works
+              See our services
             </Link>
           </div>
-          <div className="mt-8 flex items-center gap-6 text-sm text-ink-muted">
-            <div>
-              <p className="text-2xl font-bold text-ink">14-day</p>
-              <p className="text-xs">free trial</p>
-            </div>
-            <div className="h-8 w-px bg-line" />
-            <div>
-              <p className="text-2xl font-bold text-ink">5 min</p>
-              <p className="text-xs">to first scan</p>
-            </div>
-            <div className="h-8 w-px bg-line" />
-            <div>
-              <p className="text-2xl font-bold text-ink">No card</p>
-              <p className="text-xs">required</p>
-            </div>
+          <div className="mt-9 flex items-center gap-7">
+            {[
+              { v: "18", l: "years in business" },
+              { v: "2,400+", l: "roofs completed" },
+              { v: "25 yr", l: "workmanship warranty" },
+            ].map((s) => (
+              <div key={s.l}>
+                <p className="text-2xl font-bold text-white">{s.v}</p>
+                <p className="text-xs text-white/55">{s.l}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        <HeroPreview />
+        <HeroPhoto />
       </div>
     </section>
   );
 }
 
-function HeroPreview() {
+/* Placeholder for a real crew / finished-roof photo. Swap the inner block
+   for an <Image> once real photography is available. */
+function HeroPhoto() {
   return (
     <div className="animate-fade-up [animation-delay:120ms]">
-      <div className="amp-glass rounded-3xl p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          </div>
-          <span className="rounded-full bg-brand-500/10 px-2.5 py-1 text-xs font-medium text-brand-600">
-            Live
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-brand-800 shadow-card">
+        <div className="aspect-[4/3] w-full bg-gradient-to-br from-brand-700 to-brand-900" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-transparent" />
+        <svg
+          viewBox="0 0 400 300"
+          className="absolute inset-0 h-full w-full text-accent-500/80"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="6"
+          strokeLinejoin="round"
+        >
+          <path d="M40 200 L200 70 L360 200 Z" fill="currentColor" fillOpacity="0.12" />
+          <path d="M40 200 L200 70 L360 200" />
+          <path d="M70 200 L200 95 L330 200" strokeWidth="3" opacity="0.5" />
+          <line x1="20" y1="200" x2="380" y2="200" />
+        </svg>
+        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+          <span className="rounded-full bg-accent-500 px-3 py-1 text-xs font-semibold text-white shadow-glow">
+            ★ 4.9 / 5 · 600+ reviews
           </span>
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          {[
-            { l: "Brand Brains", v: "12", t: "from-brand-400 to-brand-600" },
-            { l: "Published", v: "348", t: "from-accent-400 to-accent-600" },
-            { l: "Reach", v: "92k", t: "from-brand-400 to-accent-500" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-2xl border border-line bg-surface p-3">
-              <div
-                className={`mb-2 h-1.5 w-8 rounded-full bg-gradient-to-r ${s.t}`}
-              />
-              <p className="text-xl font-bold text-ink">{s.v}</p>
-              <p className="text-[11px] text-ink-muted">{s.l}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 space-y-2 rounded-2xl border border-line bg-surface p-3">
-          {["Drafting Q3 launch post", "Scheduling to LinkedIn", "Optimizing headline"].map(
-            (t, i) => (
-              <div key={t} className="flex items-center gap-2.5 text-xs text-ink-muted">
-                <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full ${
-                    i === 0
-                      ? "bg-brand-500 text-white"
-                      : "border border-line text-ink-muted"
-                  }`}
-                >
-                  {i === 0 ? "✓" : i + 1}
-                </span>
-                {t}
-              </div>
-            ),
-          )}
+          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+            Free 30-min inspection
+          </span>
         </div>
       </div>
     </div>
@@ -177,77 +164,113 @@ function HeroPreview() {
 
 /* ── Trust strip ─────────────────────────────────────────────────────── */
 function TrustStrip() {
+  const certs = ["GAF Certified", "Owens Corning Preferred", "BBB A+", "CertainTeed"];
   return (
     <section className="border-y border-line bg-muted/50 py-8">
       <div className="mx-auto max-w-6xl px-5 text-center">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
-          Trusted by modern marketing teams shipping faster with AI
+          Certified installers &amp; rated by homeowners
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm font-semibold text-ink-muted/80">
-          {["Northwind", "Lumen", "Brightside", "Cobalt", "Atlas", "Verdant"].map(
-            (n) => (
-              <span key={n}>{n}</span>
-            ),
-          )}
+          {certs.map((n) => (
+            <span key={n}>{n}</span>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* ── Features ────────────────────────────────────────────────────────── */
-const FEATURES = [
+/* ── Scrolling divider bar ──────────────────────────────────────────── */
+const MARQUEE = [
+  "Roof replacement",
+  "Storm damage repair",
+  "Gutter installation",
+  "Serving Metro &amp; suburbs",
+  "Insurance claim help",
+  "Free estimates",
+  "25-year warranty",
+  "Licensed &amp; insured",
+];
+
+function Marquee() {
+  const items = [...MARQUEE, ...MARQUEE];
+  return (
+    <div className="overflow-hidden border-y border-brand-900/60 bg-brand-900 py-3.5">
+      <div className="amp-marquee">
+        {items.map((t, i) => (
+          <span
+            key={i}
+            className="flex items-center whitespace-nowrap px-6 text-sm font-semibold uppercase tracking-wide text-white/85"
+          >
+            {t}
+            <span className="ml-6 text-accent-500">◆</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── Services ────────────────────────────────────────────────────────── */
+const SERVICES = [
   {
-    title: "Brand Brain",
-    body: "Drop in a website URL. AMP scans your business and builds a living Brand Brain — voice, audience, and positioning.",
-    icon: "brain",
+    title: "Roof replacement",
+    body: "Tear-off and full re-roof with architectural shingles or metal — done clean and on schedule.",
+    icon: "roof",
   },
   {
-    title: "Strategy planning",
-    body: "Monthly strategies generated from your goals and seasonality, then refined with your approval before anything ships.",
-    icon: "map",
+    title: "Storm & leak repair",
+    body: "Fast response for wind, hail, and active leaks. We stop the damage and document it for insurance.",
+    icon: "droplet",
   },
   {
-    title: "Content generation",
-    body: "On-brand posts, ads, and emails drafted in your voice across formats — never generic AI sludge.",
-    icon: "spark",
+    title: "Gutters &amp; flashing",
+    body: "Seamless gutters, downspouts, and flashing that keep water moving away from your foundation.",
+    icon: "wrench",
   },
   {
-    title: "Auto-publish",
-    body: "Approved content publishes to the right channel at the right time, on a schedule you control.",
-    icon: "send",
+    title: "Attic &amp; ventilation",
+    body: "Proper ventilation and insulation that extend roof life and cut cooling costs.",
+    icon: "home",
   },
   {
-    title: "Analytics & learning",
-    body: "Performance feeds back into the Brand Brain so every cycle outperforms the last.",
-    icon: "chart",
+    title: "Skylights &amp; chimneys",
+    body: "Leak-proof skylight swaps and chimney flashing rebuilt to last through every season.",
+    icon: "sun",
   },
   {
-    title: "Human approvals",
-    body: "Keep the final say. Nothing goes live without your sign-off — autonomy with guardrails.",
+    title: "Insurance claims",
+    body: "We meet your adjuster, scope the damage, and handle the paperwork so you don't have to.",
     icon: "shield",
   },
 ];
 
-function Features() {
+function Services() {
   return (
-    <section id="features" className="mx-auto max-w-6xl px-5 py-20 lg:py-24">
+    <section id="services" className="mx-auto max-w-6xl px-5 py-20 lg:py-24">
       <SectionHeading
-        eyebrow="What AMP does"
-        title="A full marketing loop, automated"
-        subtitle="From first scan to published post and measured results — AMP runs the workflow end to end."
+        eyebrow="What we do"
+        title="Roofing services, done right"
+        subtitle="One crew, start to finish — no subcontractors, no surprises on the final invoice."
       />
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map((f) => (
+        {SERVICES.map((s) => (
           <div
-            key={f.title}
-            className="group rounded-3xl border border-line bg-surface p-6 shadow-soft transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-card"
+            key={s.title}
+            className="group rounded-3xl border border-line bg-surface p-6 shadow-soft transition hover:-translate-y-1 hover:border-accent-400 hover:shadow-card"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
-              <FeatureIcon name={f.icon} />
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-500 text-white shadow-glow transition group-hover:scale-105">
+              <ServiceIcon name={s.icon} />
             </div>
-            <h3 className="mt-4 text-lg font-semibold text-ink">{f.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{f.body}</p>
+            <h3
+              className="mt-4 text-lg font-semibold text-ink transition group-hover:text-accent-600"
+              dangerouslySetInnerHTML={{ __html: s.title }}
+            />
+            <p
+              className="mt-2 text-sm leading-relaxed text-ink-muted"
+              dangerouslySetInnerHTML={{ __html: s.body }}
+            />
           </div>
         ))}
       </div>
@@ -255,40 +278,76 @@ function Features() {
   );
 }
 
-/* ── How it works ────────────────────────────────────────────────────── */
+/* ── Stats band ─────────────────────────────────────────────────────── */
+const STATS = [
+  { v: "18 yrs", l: "in business" },
+  { v: "2,400+", l: "roofs installed" },
+  { v: "25 yr", l: "workmanship warranty" },
+  { v: "4.9★", l: "from 600+ reviews" },
+];
+
+function Stats() {
+  return (
+    <section className="border-y border-line bg-brand-900 text-white">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-5 py-12 md:grid-cols-4">
+        {STATS.map((s) => (
+          <div key={s.l} className="text-center">
+            <p className="text-3xl font-extrabold text-accent-500 sm:text-4xl">
+              {s.v}
+            </p>
+            <p className="mt-1 text-xs uppercase tracking-wide text-white/60">
+              {s.l}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Process ─────────────────────────────────────────────────────────── */
 const STEPS = [
   {
     n: "01",
-    title: "Connect your brand",
-    body: "Paste your website. AMP builds a Brand Brain in minutes — no setup marathon.",
+    title: "Free inspection & estimate",
+    body: "We walk the roof, take photos, and send a clear written estimate — usually within 24 hours.",
   },
   {
     n: "02",
-    title: "Approve the plan",
-    body: "Review a monthly strategy and content calendar. Tweak or green-light in a click.",
+    title: "Materials &amp; schedule",
+    body: "Pick your shingle and start date. We pull permits and protect landscaping before we begin.",
   },
   {
     n: "03",
-    title: "Let it run",
-    body: "AMP generates, schedules, and publishes — then learns from what performs.",
+    title: "Install &amp; clean-up",
+    body: "Our crew installs to manufacturer spec, then magnet-sweeps the yard. You get photos of the final roof.",
   },
 ];
 
-function HowItWorks() {
+function Process() {
   return (
-    <section className="border-y border-line bg-muted/40 py-20 lg:py-24">
+    <section id="process" className="border-y border-line bg-muted/40 py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
           eyebrow="How it works"
-          title="Three steps to autopilot"
-          subtitle="No agencies, no sprawling toolchains. Just your brand and an AI that ships."
+          title="From estimate to done in three steps"
+          subtitle="No pushy sales tactics. Just a straightforward job done by people who live here."
         />
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((s) => (
-            <div key={s.n} className="relative rounded-3xl border border-line bg-surface p-7 shadow-soft">
-              <span className="amp-gradient-text text-3xl font-bold">{s.n}</span>
-              <h3 className="mt-3 text-lg font-semibold text-ink">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{s.body}</p>
+            <div
+              key={s.n}
+              className="group relative rounded-3xl border border-line bg-surface p-7 shadow-soft transition hover:-translate-y-1 hover:border-accent-400 hover:shadow-card"
+            >
+              <span className="text-3xl font-bold text-accent-500">{s.n}</span>
+              <h3
+                className="mt-3 text-lg font-semibold text-ink"
+                dangerouslySetInnerHTML={{ __html: s.title }}
+              />
+              <p
+                className="mt-2 text-sm leading-relaxed text-ink-muted"
+                dangerouslySetInnerHTML={{ __html: s.body }}
+              />
             </div>
           ))}
         </div>
@@ -297,123 +356,67 @@ function HowItWorks() {
   );
 }
 
-/* ── Pricing ─────────────────────────────────────────────────────────── */
-const TIERS = [
+/* ── Guarantees (replaces SaaS pricing) ────────────────────────────── */
+const GUARANTEES = [
   {
-    name: "Starter",
-    price: "$0",
-    cadence: "/mo",
-    blurb: "For solo founders testing the waters.",
-    features: ["1 Brand Brain", "20 pieces / mo", "2 channels", "Email support"],
-    cta: "Start free",
-    featured: false,
+    title: "25-year workmanship warranty",
+    body: "If our installation fails, we fix it — no charge, no arguments, for a quarter century.",
+    icon: "shield",
   },
   {
-    name: "Growth",
-    price: "$49",
-    cadence: "/mo",
-    blurb: "For teams scaling content reliably.",
-    features: [
-      "5 Brand Brains",
-      "200 pieces / mo",
-      "Unlimited channels",
-      "Approvals & scheduling",
-      "Priority support",
-    ],
-    cta: "Start free trial",
-    featured: true,
+    title: "Manufacturer material warranty",
+    body: "As certified installers we register your shingles for full manufacturer coverage.",
+    icon: "roof",
   },
   {
-    name: "Scale",
-    price: "$149",
-    cadence: "/mo",
-    blurb: "For orgs running many brands.",
-    features: [
-      "Unlimited Brand Brains",
-      "Unlimited pieces",
-      "Custom channels & API",
-      "Roles & SSO",
-      "Dedicated success",
-    ],
-    cta: "Talk to sales",
-    featured: false,
+    title: "Insurance claim support",
+    body: "We scope the damage, meet your adjuster, and handle the paperwork end to end.",
+    icon: "clipboard",
   },
 ];
 
-function Pricing() {
+function Guarantees() {
   return (
-    <section id="pricing" className="mx-auto max-w-6xl px-5 py-20 lg:py-24">
+    <section id="guarantees" className="mx-auto max-w-6xl px-5 py-20 lg:py-24">
       <SectionHeading
-        eyebrow="Pricing"
-        title="Simple plans that scale with you"
-        subtitle="Start free. Upgrade when AMP is clearly paying for itself."
+        eyebrow="The fine print, in your favor"
+        title="Guarantees you can actually use"
+        subtitle="We stand behind the roof long after the truck leaves."
       />
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
-        {TIERS.map((t) => {
-          const card = (
-            <div className="flex h-full flex-col rounded-3xl border border-line bg-surface p-7 shadow-soft">
-              <h3 className="text-lg font-semibold text-ink">{t.name}</h3>
-              <p className="mt-1 text-sm text-ink-muted">{t.blurb}</p>
-              <div className="mt-5 flex items-end gap-1">
-                <span className="text-4xl font-bold tracking-tight text-ink">
-                  {t.price}
-                </span>
-                <span className="pb-1 text-sm text-ink-muted">{t.cadence}</span>
-              </div>
-              <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-muted">
-                {t.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2.5">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500/10 text-brand-600">
-                      ✓
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/signup"
-                className={`mt-7 rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition ${
-                  t.featured
-                    ? "amp-btn-gradient shadow-glow"
-                    : "border border-line bg-surface text-ink hover:shadow-soft"
-                }`}
-              >
-                {t.cta}
-              </Link>
+        {GUARANTEES.map((g) => (
+          <div
+            key={g.title}
+            className="group flex flex-col rounded-3xl border border-line bg-surface p-7 shadow-soft transition hover:-translate-y-1 hover:border-accent-400 hover:shadow-card"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-500 text-white shadow-glow transition group-hover:scale-105">
+              <ServiceIcon name={g.icon} />
             </div>
-          );
-          return t.featured ? (
-            <div key={t.name} className="relative rounded-3xl bg-gradient-to-br from-brand-500 to-accent-500 p-px shadow-glow">
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-500 to-accent-500 px-3 py-1 text-xs font-semibold text-white">
-                Most popular
-              </span>
-              {card}
-            </div>
-          ) : (
-            <div key={t.name}>{card}</div>
-          );
-        })}
+            <h3 className="mt-4 text-lg font-semibold text-ink">{g.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{g.body}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-/* ── Testimonials ────────────────────────────────────────────────────── */
+/* ── Testimonials ───────────────────────────────────────────────────── */
 const QUOTES = [
   {
-    q: "We replaced three tools and a freelancer. AMP ships our weekly content while I sleep — and it actually sounds like us.",
-    name: "Maya R.",
-    role: "Head of Growth, Lumen",
+    q: "After the hailstorm they had a tarp on the same day and the full roof done the next week. Insurance handled it all.",
+    name: "Marcus T.",
+    role: "Homeowner, Northside",
   },
   {
-    q: "The Brand Brain nailed our tone on the first pass. Approvals take me five minutes a week instead of a full day.",
-    name: "Devon K.",
-    role: "Founder, Brightside",
+    q: "Cleanest crew I've ever had on my property. They magnet-swept for nails and left the yard better than they found it.",
+    name: "Elena R.",
+    role: "Homeowner, Westlake",
   },
   {
-    q: "Our reach doubled in a quarter. The learning loop is real — every cycle is sharper than the last.",
-    name: "Priya S.",
-    role: "CMO, Cobalt",
+    q: "Straightforward estimate, no upsell, and the 25-year warranty is real — they came back to fix a vent at no cost.",
+    name: "David K.",
+    role: "Property manager",
   },
 ];
 
@@ -422,9 +425,9 @@ function Testimonials() {
     <section className="border-y border-line bg-muted/40 py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading
-          eyebrow="Loved by teams"
-          title="Marketers get their time back"
-          subtitle="Real results from teams running AMP in production."
+          eyebrow="Homeowner reviews"
+          title="Neighbors who'd call us again"
+          subtitle="Real roofs, real warranties, real follow-through."
         />
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {QUOTES.map((t) => (
@@ -432,18 +435,20 @@ function Testimonials() {
               key={t.name}
               className="flex flex-col rounded-3xl border border-line bg-surface p-7 shadow-soft"
             >
-              <div className="amp-gradient-text text-3xl font-bold leading-none">
+              <div className="text-3xl font-bold leading-none text-accent-500">
                 &ldquo;
               </div>
               <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-ink">
                 {t.q}
               </blockquote>
               <figcaption className="mt-5 flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-sm font-semibold text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                   {t.name.charAt(0)}
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-ink">{t.name}</span>
+                  <span className="block text-sm font-semibold text-ink">
+                    {t.name}
+                  </span>
                   <span className="block text-xs text-ink-muted">{t.role}</span>
                 </span>
               </figcaption>
@@ -455,37 +460,14 @@ function Testimonials() {
   );
 }
 
-/* ── FAQ ─────────────────────────────────────────────────────────────── */
-const FAQS = [
-  {
-    q: "Do I lose control of my brand?",
-    a: "Never. AMP drafts everything from your Brand Brain, but nothing publishes without your approval. You stay in the loop.",
-  },
-  {
-    q: "How long until I see content?",
-    a: "Connect a website and AMP builds your Brand Brain in about five minutes, then proposes a strategy you can approve immediately.",
-  },
-  {
-    q: "Which channels are supported?",
-    a: "Growth and Scale plans publish to unlimited channels including social, email, and your blog. Starter covers two channels.",
-  },
-  {
-    q: "Is my data kept private?",
-    a: "Your Brand Brain and content live in your own workspace. We never train shared models on your proprietary business data.",
-  },
-  {
-    q: "Can I cancel anytime?",
-    a: "Yes. Plans are month-to-month with no lock-in, and you can export your content whenever you like.",
-  },
-];
-
+/* ── FAQ ───────────────────────────────────────────────────────────── */
 function Faq() {
   return (
     <section id="faq" className="mx-auto max-w-3xl px-5 py-20 lg:py-24">
       <SectionHeading
         eyebrow="FAQ"
         title="Questions, answered"
-        subtitle="Still curious? Reach out and a human will help."
+        subtitle="Still curious? Call us or ask Orbi in the corner."
       />
       <div className="mt-10 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-soft">
         {FAQS.map((f) => (
@@ -504,28 +486,28 @@ function Faq() {
   );
 }
 
-/* ── CTA band ────────────────────────────────────────────────────────── */
+/* ── CTA band ───────────────────────────────────────────────────────── */
 function CtaBand() {
   return (
     <section className="px-5 pb-20 lg:pb-24">
       <div className="amp-aurora mx-auto max-w-6xl rounded-3xl px-8 py-14 text-center shadow-card">
-        <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Put your marketing on autopilot
+        <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Get your free roof estimate
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-ink-muted">
-          Build your Brand Brain free in minutes. No card required — cancel
-          anytime.
+        <p className="mx-auto mt-4 max-w-xl text-white/70">
+          A 30-minute inspection and a clear written quote — no pressure, no
+          obligation.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/signup"
             className="amp-btn-gradient rounded-xl px-6 py-3 text-sm font-semibold shadow-glow transition"
           >
-            Start free trial
+            Book my inspection
           </Link>
           <Link
             href="/login"
-            className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-medium text-ink transition hover:shadow-soft"
+            className="rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/10"
           >
             Sign in
           </Link>
@@ -535,30 +517,39 @@ function CtaBand() {
   );
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────── */
+/* ── Footer ─────────────────────────────────────────────────────────── */
 function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-muted/40">
+    <footer className="border-t border-line bg-brand-900 text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 md:flex-row md:items-start md:justify-between">
         <div className="max-w-xs">
           <Logo />
-          <p className="mt-3 text-sm text-ink-muted">
-            The autonomous marketing platform that learns your brand and ships
-            for you.
+          <p className="mt-3 text-sm text-white/60">
+            Licensed, bonded, and insured roofing for homes and businesses
+            across the metro.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
           {[
-            { h: "Product", items: ["Features", "Pricing", "Brand Brain", "Changelog"] },
-            { h: "Company", items: ["About", "Blog", "Careers", "Contact"] },
-            { h: "Legal", items: ["Privacy", "Terms", "Security", "Status"] },
+            {
+              h: "Services",
+              items: ["Replacement", "Repairs", "Gutters", "Insurance"],
+            },
+            {
+              h: "Company",
+              items: ["About", "Reviews", "Careers", "Contact"],
+            },
+            {
+              h: "Legal",
+              items: ["Privacy", "Terms", "Warranty", "License"],
+            },
           ].map((col) => (
             <div key={col.h}>
-              <p className="font-semibold text-ink">{col.h}</p>
-              <ul className="mt-3 space-y-2 text-ink-muted">
+              <p className="font-semibold text-white">{col.h}</p>
+              <ul className="mt-3 space-y-2 text-white/60">
                 {col.items.map((i) => (
                   <li key={i}>
-                    <a href="#" className="transition hover:text-ink">
+                    <a href="#" className="transition hover:text-white">
                       {i}
                     </a>
                   </li>
@@ -568,10 +559,9 @@ function SiteFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-5 text-xs text-ink-muted">
-          © {new Date().getFullYear()} Autonomous Marketing Platform. All rights
-          reserved.
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-6xl px-5 py-5 text-xs text-white/50">
+          © {new Date().getFullYear()} AMP Roofing. All rights reserved.
         </div>
       </div>
     </footer>
@@ -590,10 +580,10 @@ function SectionHeading({
 }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
         {eyebrow}
       </span>
-      <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         {title}
       </h2>
       {subtitle && <p className="mt-4 text-ink-muted">{subtitle}</p>}
@@ -601,7 +591,7 @@ function SectionHeading({
   );
 }
 
-function FeatureIcon({ name }: { name: string }) {
+function ServiceIcon({ name }: { name: string }) {
   const common = {
     viewBox: "0 0 24 24",
     className: "h-5 w-5",
@@ -613,36 +603,39 @@ function FeatureIcon({ name }: { name: string }) {
     "aria-hidden": true,
   };
   switch (name) {
-    case "brain":
+    case "roof":
       return (
         <svg {...common}>
-          <path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-1 5 3 3 0 0 0 2 4 3 3 0 0 0 5 1V4a3 3 0 0 0-3-1z" />
-          <path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 1 5 3 3 0 0 1-2 4 3 3 0 0 1-5 1" />
+          <path d="M3 11 12 4l9 7" />
+          <path d="M5 10v9h14v-9" />
+          <path d="M9 19v-5h6v5" />
         </svg>
       );
-    case "map":
+    case "droplet":
       return (
         <svg {...common}>
-          <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2z" />
-          <path d="M9 4v14M15 6v14" />
+          <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
         </svg>
       );
-    case "spark":
+    case "wrench":
       return (
         <svg {...common}>
-          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
+          <path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-2.3 2.6-2.6z" />
         </svg>
       );
-    case "send":
+    case "home":
       return (
         <svg {...common}>
-          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+          <path d="M4 11 12 4l8 7" />
+          <path d="M6 10v9h12v-9" />
+          <path d="M10 19v-5h4v5" />
         </svg>
       );
-    case "chart":
+    case "sun":
       return (
         <svg {...common}>
-          <path d="M3 3v18h18M7 14l3-3 3 3 5-6" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
         </svg>
       );
     case "shield":
@@ -650,6 +643,14 @@ function FeatureIcon({ name }: { name: string }) {
         <svg {...common}>
           <path d="M12 3 5 6v5c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3z" />
           <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case "clipboard":
+      return (
+        <svg {...common}>
+          <rect x="6" y="4" width="12" height="17" rx="2" />
+          <path d="M9 4a3 3 0 0 1 6 0" />
+          <path d="M9 12h6M9 16h6" />
         </svg>
       );
     default:
