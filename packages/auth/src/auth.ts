@@ -2,7 +2,6 @@ import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { prisma } from "@amp/database";
-import { getEnv } from "@amp/config";
 import { z } from "zod";
 import type { Role } from "@prisma/client";
 
@@ -40,7 +39,7 @@ declare module "next-auth" {
 
 export const authConfig = {
   trustHost: true,
-  secret: getEnv().NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt" as const },
   pages: {
     signIn: "/login",
@@ -93,8 +92,8 @@ export const authConfig = {
       },
     }),
     Google({
-      clientId: getEnv().GOOGLE_CLIENT_ID ?? "",
-      clientSecret: getEnv().GOOGLE_CLIENT_SECRET ?? "",
+      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
   ],
   callbacks: {
