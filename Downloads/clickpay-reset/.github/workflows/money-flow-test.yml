@@ -1,0 +1,103 @@
+name: ClickPay Money Flow Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_isolated:
+        description: "Confirm this targets an ISOLATED test Supabase project (not production). Type 'yes' to proceed."
+        required: true
+        type: string
+  # Also allow manual re-runs via the Actions tab
+
+env:
+  # These come from GitHub Secrets, never from the workflow file itself.
+  SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+
+jobs:
+  money-flow-test:
+    name: Money Flow Test (isolated)
+    runs-on: ubuntu-latest
+    # Hard guard: refuse to run unless the operator explicitly confirms isolation.
+    if: ${{ github.event.inputs.confirm_isolated == 'yes' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify required secrets are present (without printing them)
+        run: |
+          if [ -z "${{ secrets.SUPABASE_SECRET_KEY }}" ]; then
+            echo "ERROR: SUPABASE_SECRET_KEY secret is not set."
+            exit 1
+          fi
+          if [ -z "${{ secrets.SUPABASE_URL }}" ]; then
+            echo "ERROR: SUPABASE_URL secret is not set."
+            exit 1
+          fi
+          echo "Both required secrets are configured."
+
+      - name: Guard against production Supabase URL
+        run: |
+          # Refuse to run if the URL matches the known production project.
+          # This is a secondary guard; the primary guard is the isolated Supabase project
+          # you create for testing.
+          PROD_URL="https://khtkipdhmyrhktucwhqd.supabase.co"
+          if [ "${{ secrets.SUPABASE_URL }}" = "$PROD_URL" ]; then
+            echo "ERROR: SUPABASE_URL points at the production Supabase project."
+            echo "Create a separate Supabase project for testing and set SUPABASE_URL to that project's URL."
+            exit 1
+          fi
+          echo "SUPABASE_URL is not the production project."
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Run money-flow tests
+        # GitHub Actions automatically masks secret values in logs.
+        # The test script reads .env.local; we generate it from secrets here.
+        run: |
+          cat > .env.local <<EOF
+          SUPABASE_SECRET_KEY="${{ secrets.SUPABASE_SECRET_KEY }}"
+          SUPABASE_URL="${{ secrets.SUPABASE_URL }}"
+          NEXT_PUBLIC_SUPABASE_URL="${{ secrets.SUPABASE_URL }}"
+          EOF
+          node test-money-flow.mjs
+
+      - name: Cleanup test artifacts (if test failed mid-run)
+        if: always()
+        run: |
+          # The test script cleans up after itself, but if it crashed, run a
+          # best-effort cleanup via a small Node script using the same secrets.
+          node -e "
+            const { createClient } = require('@supabase/supabase-js');
+            const fs = require('fs');
+            const env = {};
+            fs.readFileSync('.env.local','utf8').split('\n').forEach(l => {
+              const m = l.match(/^([A-Za-z_][A-Za-z0-9_]*)=\"(.*)\"$/);
+              if (m) env[m[1]] = m[2];
+            });
+            const db = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+            (async () => {
+              try {
+                // Delete any leftover test accounts
+                const { data } = await db.auth.admin.listUsers();
+                for (const u of (data?.users || [])) {
+                  if (u.email?.endsWith('@clickpay-test.local')) {
+                    await db.auth.admin.deleteUser(u.id);
+                    console.log('Cleaned up test user:', u.email);
+                  }
+                }
+                console.log('Cleanup complete.');
+              } catch (e) {
+                console.log('Cleanup skipped (non-fatal):', e.message);
+              }
+            })();
+          " || true
+
