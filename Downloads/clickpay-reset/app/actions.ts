@@ -1,4 +1,5 @@
 "use server";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -52,7 +53,15 @@ export async function updateCampaign(f: FormData) {
 }
 export async function getLink(f: FormData) {
   const db = await createClient();
+  const h = await headers();
+  const ip = h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const { data: { user } } = await db.auth.getUser();
   const { error } = await db.from("links").insert({ campaign: text(f, "campaign") });
+  if (!error && user?.id) {
+    const key = process.env.SUPABASE_SECRET_KEY;
+    const ip_hash = key ? createHmac("sha256", key).update(ip).digest("hex") : null;
+    if (ip_hash) { try { await db.rpc("record_publisher_ip", { p_ip_hash: ip_hash }); } catch { /* non-fatal */ } }
+  }
   done("/dashboard", error && { message: "You already have this link, or the campaign is not active" }, "Link created");
 }
 export async function requestMoney(f: FormData) {
