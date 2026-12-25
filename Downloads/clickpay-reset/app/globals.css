@@ -61,6 +61,12 @@ th{color:var(--muted);font-weight:600}
 .benefits li::before{content:"✓";color:var(--green);position:absolute;left:0;font-weight:800}
 .signup-note{font-size:12px;color:var(--muted)}
 .login-center{display:flex;justify-content:center}
+.divider-with-text{display:flex;align-items:center;text-align:center;margin:18px 0 14px;color:var(--muted);font-size:12px}
+.divider-with-text::before,.divider-with-text::after{content:'';flex:1;border-bottom:1px solid var(--line)}
+.divider-with-text:not(:empty)::before{margin-right:.75em}
+.divider-with-text:not(:empty)::after{margin-left:.75em}
+.btn-outline-secondary{display:block;width:100%;text-align:center;padding:10px 14px;border-radius:10px;background:transparent;border:1px solid var(--blue);color:var(--blue);font-weight:750;text-decoration:none;cursor:pointer;transition:all .15s ease}
+.btn-outline-secondary:hover{background:var(--blue);color:#fff}
 @media(max-width:700px){.signup-wrap{grid-template-columns:1fr}}
 
 /* colour theme */

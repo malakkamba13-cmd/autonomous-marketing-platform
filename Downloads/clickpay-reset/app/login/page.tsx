@@ -11,12 +11,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <form>
           <div className="field"><label>Email</label><input name="email" type="email" required autoComplete="email" /></div>
           <div className="field"><label>Password</label><input name="password" type="password" required autoComplete="current-password" /></div>
-          <div className="actions">
-            <button formAction={signIn}>Sign in</button>
+          <div className="actions" style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
+            <button formAction={signIn} style={{width: '100%'}}>Sign in</button>
+            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
+              <button formAction={sendReset} formNoValidate style={{background: 'none', border: 'none', padding: 0, color: 'var(--blue)', textDecoration: 'underline', cursor: 'pointer', fontSize: '13px', fontWeight: '500'}}>Forgot password?</button>
+            </div>
           </div>
-          <div className="muted" style={{marginTop: 16}}>
-            <Link href="/signup">Create an account</Link> | <button formAction={sendReset} formNoValidate style={{background: 'none', border: 'none', padding: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer'}}>Forgot password?</button>
-          </div>
+          <div className="divider-with-text">New to ClickPay?</div>
+          <Link href="/signup" className="btn-outline-secondary">Create an account</Link>
         </form>
       </div>
     </div>
